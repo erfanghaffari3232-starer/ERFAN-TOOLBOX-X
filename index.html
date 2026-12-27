@@ -124,7 +124,7 @@ const q=document.getElementById('catalogSearch').value.trim().toLowerCase();
 const list=entries.filter(x=>(activeGroup==='همه'||x.group===activeGroup)&&(!q||(x.name+' '+x.group).toLowerCase().includes(q)));
 document.getElementById('catalogCount').textContent=list.length+' نتیجه';
 document.getElementById('catalogList').innerHTML=list.map((x,i)=>'<div class="catalog-item"><b>'+x.name+'</b><small>'+x.group+' • مدخل مرجع</small><br><button data-copy="'+encodeURIComponent(x.name)+'">کپی نام</button></div>').join('');
-document.querySelectorAll('#catalogList [data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard?.writeText(decodeURIComponent(b.dataset.copy)).then(()=>alert('نام قطعه کپی شد')).catch(()=>{}));
+document.querySelectorAll('#catalogList [data-copy]').forEach(b=>b.onclick=()=>if(navigator.clipboard?.writeText){navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy)).then(()=>toast('نام قطعه کپی شد')).catch(()=>toast('اجازه کلیپ‌بورد داده نشد'))}else{toast('کلیپ‌بورد در این محیط در دسترس نیست')});
 }
 const tabs=document.getElementById('catalogTabs');
 ['همه',...Object.keys(groups)].forEach(g=>{const b=document.createElement('button');b.textContent=g;b.className=g==='همه'?'active':'';b.onclick=()=>{activeGroup=g;tabs.querySelectorAll('button').forEach(z=>z.classList.toggle('active',z===b));drawCatalog()};tabs.appendChild(b)});
@@ -166,8 +166,8 @@ function deviceReport(){$('sensorOut').textContent=[['NFC','NDEFReader'in window
 async function serialConnect(){if(!navigator.serial)return $('serialOut').textContent='Web Serial نیازمند مرورگر سازگار مانند Chrome/Edge دسکتاپ است.';try{serialPort=await navigator.serial.requestPort();await serialPort.open({baudRate:+$('baud').value});let enc=new TextEncoderStream();enc.readable.pipeTo(serialPort.writable);serialWriter=enc.writable.getWriter();$('serialOut').textContent='پورت باز شد'}catch(e){$('serialOut').textContent=e.message}}
 async function serialSend(){if(!serialWriter)return $('serialOut').textContent='ابتدا متصل شو';try{await serialWriter.write($('serialText').value+'\n');$('serialOut').textContent='ارسال شد'}catch(e){$('serialOut').textContent=e.message}}
 async function serialClose(){try{await serialWriter?.close();await serialPort?.close();serialWriter=null;serialPort=null;$('serialOut').textContent='اتصال بسته شد'}catch(e){$('serialOut').textContent=e.message}}
-function downloadText(){let b=new Blob([$ ('fileText').value],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=$('fileName').value||'file.txt';a.click();URL.revokeObjectURL(a.href)}
-function downloadTextArea(){let b=new Blob([$ ('txt').value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='output.txt';a.click()}
+function downloadText(){let b=new Blob([$('fileText').value],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=$('fileName').value||'file.txt';a.click();URL.revokeObjectURL(a.href)}
+function downloadTextArea(){let b=new Blob([$('txt').value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='output.txt';a.click()}
 $('filePick').onchange=async e=>{let f=e.target.files[0];if(f)$('fileText').value=await f.text()}
 function formatJSON(){try{$('jsonText').value=JSON.stringify(JSON.parse($('jsonText').value),null,2);$('fileOut').textContent='JSON معتبر است.'}catch(e){$('fileOut').textContent=e.message}}
 function jsonToCSV(){try{let d=JSON.parse($('jsonText').value),a=Array.isArray(d)?d:[d],keys=[...new Set(a.flatMap(x=>Object.keys(x)))];$('fileOut').textContent=[keys.join(','),...a.map(x=>keys.map(k=>JSON.stringify(x[k]??'')).join(','))].join('\n')}catch(e){$('fileOut').textContent='JSON نامعتبر: '+e.message}}
