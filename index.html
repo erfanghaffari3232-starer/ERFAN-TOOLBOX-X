@@ -100,7 +100,7 @@ function projectWeb(){let title=$('webTitle').value,color=$('webColor').value,de
 </style>
 <script>
 (function(){
-const extraNav=document.createElement('button');extraNav.dataset.page='studio';extraNav.textContent='🧪 مرکز جامع مهندسی';document.getElementById('nav').appendChild(extraNav);
+const extraNav=document.createElement('button');extraNav.dataset.page='studio';extraNav.textContent='🧪 مرکز جامع مهندسی';document.getElementById('nav').appendChild(extraNav);extraNav.onclick=()=>go('studio');
 const page=document.createElement('div');page.id='studioPage';page.className='hide';
 page.innerHTML=`
 <section class="hero"><div><span class="tag">ENGINEERING • SOFTWARE • HARDWARE</span><h2>مرکز جامع مهندسی و ساخت</h2><p>کاتالوگ قطعات و سنسورها، پلتفرم‌های توسعه، پروتکل‌ها، ابزارهای نرم‌افزاری و سازنده پروژه. هر مورد با وضعیت پشتیبانی و نیازمندی مشخص شده است؛ این کاتالوگ به معنی اتصال خودکار به سخت‌افزار نیست.</p></div><div class="stats"><div class="stat"><b id="catalogTotal">—</b><span>مدخل کاتالوگ</span></div><div class="stat"><b>4</b><span>گروه اصلی</span></div></div></section>
