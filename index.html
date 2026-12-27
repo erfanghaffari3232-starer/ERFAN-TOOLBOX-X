@@ -124,7 +124,7 @@ const q=document.getElementById('catalogSearch').value.trim().toLowerCase();
 const list=entries.filter(x=>(activeGroup==='همه'||x.group===activeGroup)&&(!q||(x.name+' '+x.group).toLowerCase().includes(q)));
 document.getElementById('catalogCount').textContent=list.length+' نتیجه';
 document.getElementById('catalogList').innerHTML=list.map((x,i)=>'<div class="catalog-item"><b>'+x.name+'</b><small>'+x.group+' • مدخل مرجع</small><br><button data-copy="'+encodeURIComponent(x.name)+'">کپی نام</button></div>').join('');
-document.querySelectorAll('#catalogList [data-copy]').forEach(b=>b.onclick=()=>if(navigator.clipboard?.writeText){navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy)).then(()=>toast('نام قطعه کپی شد')).catch(()=>toast('اجازه کلیپ‌بورد داده نشد'))}else{toast('کلیپ‌بورد در این محیط در دسترس نیست')});
+document.querySelectorAll('#catalogList [data-copy]').forEach(b=>{b.onclick=()=>{const value=decodeURIComponent(b.dataset.copy||'');if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>toast('نام قطعه کپی شد')).catch(()=>toast('اجازه کلیپ‌بورد داده نشد'));}else{const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{document.execCommand('copy');toast('نام قطعه کپی شد');}catch(e){toast('کپی خودکار ممکن نیست؛ نام قطعه را دستی انتخاب کنید');}area.remove();}}});
 }
 const tabs=document.getElementById('catalogTabs');
 ['همه',...Object.keys(groups)].forEach(g=>{const b=document.createElement('button');b.textContent=g;b.className=g==='همه'?'active':'';b.onclick=()=>{activeGroup=g;tabs.querySelectorAll('button').forEach(z=>z.classList.toggle('active',z===b));drawCatalog()};tabs.appendChild(b)});
